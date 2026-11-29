@@ -13,6 +13,7 @@ let mouseY = 0;
 let targetX = 0;
 let targetY = 0;
 let time = 0;
+let pointerActive = false;
 
 function resizeCanvas() {
   const rect = canvas.getBoundingClientRect();
@@ -41,14 +42,18 @@ function drawPortrait() {
 
   const offCtx = offscreen.getContext("2d");
 
-  // Fit the image without stretching it.
-  const scale = Math.min(
-    cols / image.naturalWidth,
-    rows / image.naturalHeight
-  );
+  // A character cell is taller than it is wide, so the image has to be
+  // squashed by the same amount to keep the photo's real proportions.
+  const aspect =
+    (image.naturalWidth / image.naturalHeight) * (cellHeight / cellWidth);
 
-  const imgW = image.naturalWidth * scale;
-  const imgH = image.naturalHeight * scale;
+  let imgW = cols;
+  let imgH = cols / aspect;
+
+  if (imgH > rows) {
+    imgH = rows;
+    imgW = rows * aspect;
+  }
 
   const offsetX = (cols - imgW) / 2;
   const offsetY = (rows - imgH) / 2;
@@ -115,6 +120,14 @@ function drawPortrait() {
 
 function animate() {
   time++;
+
+  // Drift slowly on its own so the portrait still moves on a phone,
+  // where there is no cursor to follow.
+  if (!pointerActive) {
+    targetX = width / cellWidth / 2 + Math.sin(time * 0.015) * 9;
+    targetY = height / cellHeight / 2 + Math.cos(time * 0.011) * 6;
+  }
+
   mouseX += (targetX - mouseX) * 0.06;
   mouseY += (targetY - mouseY) * 0.06;
 
@@ -122,8 +135,10 @@ function animate() {
   requestAnimationFrame(animate);
 }
 
-canvas.addEventListener("mousemove", (event) => {
+canvas.addEventListener("pointermove", (event) => {
   const rect = canvas.getBoundingClientRect();
+
+  pointerActive = true;
 
   targetX = ((event.clientX - rect.left) / rect.width) *
     (width / cellWidth);
@@ -132,9 +147,8 @@ canvas.addEventListener("mousemove", (event) => {
     (height / cellHeight);
 });
 
-canvas.addEventListener("mouseleave", () => {
-  targetX = width / cellWidth / 2;
-  targetY = height / cellHeight / 2;
+canvas.addEventListener("pointerleave", () => {
+  pointerActive = false;
 });
 
 image.addEventListener("load", () => {
