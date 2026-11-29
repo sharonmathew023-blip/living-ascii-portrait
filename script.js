@@ -2,7 +2,8 @@
   "use strict";
 
   var RAMP = " .'^:;-=+*#%@";          // dark -> light
-  var INK = "#eae7de";
+  var INK = "#eae7de";                 // taken from the page colour on layout
+  var FONT = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
   var CELL_BUDGET = 9000;             // keeps the whole thing smooth on laptops
 
   var canvas = document.getElementById("ascii");
@@ -38,6 +39,11 @@
     canvas.width = Math.round(boxW * dpr);
     canvas.height = Math.round(boxH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // the characters wear the page's own colour and typeface
+    var pageStyle = getComputedStyle(document.body);
+    if (pageStyle.color) INK = pageStyle.color;
+    if (pageStyle.fontFamily) FONT = pageStyle.fontFamily;
 
     // a fine grid over the face, while keeping the drawing budget sane
     cellH = Math.max(6, Math.min(16, boxH / 68));
@@ -75,8 +81,7 @@
 
     var a = atlas.getContext("2d");
     a.fillStyle = INK;
-    a.font = "400 " + (atlasCellH * 0.98).toFixed(1) +
-      "px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    a.font = "400 " + (atlasCellH * 0.98).toFixed(1) + "px " + FONT;
     a.textAlign = "center";
     a.textBaseline = "middle";
 
@@ -171,8 +176,8 @@
     ctx.clearRect(0, 0, boxW, boxH);
 
     if (!luma) {
-      ctx.fillStyle = "rgba(234,231,222,0.35)";
-      ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = "rgba(220,226,216,0.35)";
+      ctx.font = "12px " + FONT;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(img.complete && !img.naturalWidth ? "portrait.jpg not found" : "loading", boxW / 2, boxH / 2);
